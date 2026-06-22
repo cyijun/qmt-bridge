@@ -18,6 +18,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from .config import Settings, get_settings
+from .ip_whitelist import IPWhitelistMiddleware
 from .xtdata_lock import XtdataSerializerMiddleware
 
 # 全局日志记录器，用于记录服务端运行状态
@@ -138,6 +139,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version="2.0.0",
         lifespan=_lifespan,
     )
+
+    # IP 白名单中间件：在 xtdata 串行化之前拒绝非法来源
+    app.add_middleware(IPWhitelistMiddleware, allowed_ips=settings.allowed_ips)
 
     # 全局 xtdata 串行化中间件（仅拦截调用 xtdata 的 /api/* 端点）
     app.add_middleware(XtdataSerializerMiddleware)
