@@ -14,19 +14,21 @@ logger = logging.getLogger("qmt_bridge")
 _PROTECTED_PREFIXES = ("/api/", "/ws/")
 
 
-def _parse_allowed_ips(allowed_ips: str) -> list[ipaddress.IPv4Network]:
+def _parse_allowed_ips(
+    allowed_ips: str,
+) -> list[ipaddress.IPv4Network | ipaddress.IPv6Network]:
     """将逗号分隔的 IPv4 地址/CIDR 字符串解析为网络列表。
 
     Args:
         allowed_ips: 逗号分隔的字符串，例如 ``"192.168.1.0/24,10.0.0.5"`` 。
 
     Returns:
-        解析后的 ``IPv4Network`` 列表。空字符串返回空列表。
+        解析后的 ``IPv4Network`` 或 ``IPv6Network`` 列表。空字符串返回空列表。
 
     Raises:
         ValueError: 任意一项无法解析为有效 IPv4 网络。
     """
-    networks: list[ipaddress.IPv4Network] = []
+    networks: list[ipaddress.IPv4Network | ipaddress.IPv6Network] = []
     if not allowed_ips:
         return networks
     for item in allowed_ips.split(","):
@@ -81,8 +83,9 @@ class IPWhitelistMiddleware:
         )
         await self._reject(scope, receive, send)
 
-    async def _reject(self, scope, receive, send):
+    async def _reject(self, scope, _receive, send):
         """根据请求类型返回 403 拒绝响应。"""
+        del _receive  # ASGI 签名要求保留，实际不需要读取消息
         if scope["type"] == "websocket":
             await send({"type": "websocket.close", "code": 403})
             return
