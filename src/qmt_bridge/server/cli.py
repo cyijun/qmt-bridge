@@ -81,6 +81,11 @@ def main():
         help="API key for authenticated endpoints",
     )
     parser.add_argument(
+        "--allowed-ips",
+        default=os.environ.get("QMT_BRIDGE_ALLOWED_IPS", ""),
+        help="Comma-separated allowed IPv4 addresses or CIDRs",
+    )
+    parser.add_argument(
         "--mini-qmt-path",
         default=os.environ.get("QMT_BRIDGE_MINI_QMT_PATH", ""),
         help="Path to miniQMT installation (for trading)",
@@ -100,6 +105,7 @@ def main():
         log_level=args.log_level,
         workers=args.workers,
         api_key=args.api_key,
+        allowed_ips=args.allowed_ips,
         trading_enabled=args.trading,
         mini_qmt_path=args.mini_qmt_path,
         trading_account_id=args.account_id,
@@ -115,7 +121,9 @@ def main():
     app_logger.setLevel(getattr(logging, settings.log_level.upper(), logging.INFO))
     if not app_logger.handlers:
         handler = logging.StreamHandler()
-        handler.setFormatter(logging.Formatter("%(levelname)s:     %(name)s - %(message)s"))
+        handler.setFormatter(
+            logging.Formatter("%(levelname)s:     %(name)s - %(message)s")
+        )
         app_logger.addHandler(handler)
 
     import uvicorn
@@ -168,7 +176,9 @@ def scheduler_main():
     app_logger.setLevel(getattr(logging, args.log_level.upper(), logging.INFO))
     if not app_logger.handlers:
         handler = logging.StreamHandler()
-        handler.setFormatter(logging.Formatter("%(levelname)s:     %(name)s - %(message)s"))
+        handler.setFormatter(
+            logging.Formatter("%(levelname)s:     %(name)s - %(message)s")
+        )
         app_logger.addHandler(handler)
 
     settings = Settings.from_env()
